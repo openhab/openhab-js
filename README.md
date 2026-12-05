@@ -1308,8 +1308,11 @@ The argument `value` can be a Quantity-compatible `Item`, a string, a `Quantity`
 - `$unit` does not allow whitespaces.
 - `$unit` does allow superscript, e.g. `²` instead of `^2`.
 - `$unit` requires the `*` between two units to be present, although you usually omit it (which is mathematically seen allowed, but openHAB needs the `*`).
+  Without the `*`, openHAB reads the string as a single unit symbol, e.g. `ms` is millisecond and not metre times second.
+- `$unit` should use a predefined symbol where one exists, e.g. `kWh` instead of `kW*h`.
+  `kW*h` describes the same amount, but it is a different unit, which is not cancelled against `kWh` in calculations (see [Mathematical Operators](#mathematical-operators)).
 
-Generally, you can expect a unit consisting of two (or more) units to need a `*`, e.g. `Nm` is `N*m`,
+Generally, you can expect a unit consisting of two (or more) units without a symbol of its own to need a `*`, e.g. `Nm` is `N*m`.
 
 Nearly all [Units of Measurement (UoM)](https://www.openhab.org/docs/concepts/units-of-measurement.html#list-of-units) are expected to work with `Quantity`.
 `ɡₙ` (standard gravity) is known to not work.
@@ -1368,6 +1371,15 @@ var floatValue = qty.float;
 - `subtract(value)` ⇒ `Quantity`: `value` can be a Quantity-compatible `Item`, a string or a `Quantity`
 
 For the string the same rules apply as described above.
+
+Units of the result are only cancelled if they are identical.
+Use `toUnit` to convert a result to the unit you need:
+
+```javascript
+Quantity('10 kWh').multiply('0.30 EUR/kWh'); // 3 EUR
+Quantity('10 kW*h').multiply('0.30 EUR/kWh'); // 3 kW·h·EUR/kWh, as kW*h is a different unit than kWh
+Quantity('10 kW*h').multiply('0.30 EUR/kWh').toUnit('EUR'); // 3 EUR
+```
 
 See [openhab-js : Quantity](https://openhab.github.io/openhab-js/Quantity.html) for full API documentation.
 
