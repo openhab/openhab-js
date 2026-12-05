@@ -1307,6 +1307,7 @@ The argument `value` can be a Quantity-compatible `Item`, a string, a `Quantity`
 - `$unit` is optional (unit-less quantities are possible) and can have a prefix like `m` (milli) or `M` (mega)
 - `$unit` does not allow whitespaces.
 - `$unit` does allow superscript, e.g. `²` instead of `^2`.
+  `^` only works for the last unit, e.g. `m/s^2`; use superscript for the powers of other units, e.g. `m²/s²`.
 - `$unit` requires the `*` between two units to be present, although you usually omit it (which is mathematically seen allowed, but openHAB needs the `*`).
   Without the `*`, openHAB reads the string as a single unit symbol, e.g. `ms` is millisecond and not metre times second.
 - `$unit` should use a predefined symbol where one exists, e.g. `kWh` instead of `kW*h`.
@@ -1322,17 +1323,18 @@ Nearly all [Units of Measurement (UoM)](https://www.openhab.org/docs/concepts/un
 var qty = Quantity('5.75 m');
 qty = Quantity('1 N*m');
 qty = Quantity('1 m/s');
-qty = Quantity('1 m^2/s^2');
-qty = Quantity('1 m^2/s^-2'); // negative powers
+qty = Quantity('1 m²/s²');
+qty = Quantity('1 m*s^-2'); // negative powers, same as m/s²
 qty = Quantity('1'); // unitless quantity
 qty = Quantity(items.my_uom_item);
 
 // Not allowed:
 qty = Quantity('m');
 qty = Quantity('1 Nm'); // * is required
-qty = Quantity('1 m^2 / s^2'); // whitespaces are not allowed
-qty = Quantity('1 m^2 s^2'); // / is required
-qty = Quantity('1 m2/s2'); // ^ is required
+qty = Quantity('1 m² / s²'); // whitespaces are not allowed
+qty = Quantity('1 m² s²'); // / is required
+qty = Quantity('1 m2/s2'); // superscript is required
+qty = Quantity('1 m^2/s^2'); // ^ only works for the last unit
 ```
 
 Note: It is possible to create a unit-less (without a unit) Quantity, however, there is no advantage over using a `number` instead.
