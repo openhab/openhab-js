@@ -1,8 +1,11 @@
 const osgi = require('../osgi');
 const utils = require('../utils');
 const environment = require('../environment');
-const log = require('../log')('itemchannellink');
 const { _getItemName } = require('../helpers');
+const things = require('../things');
+const Thing = things.Thing;
+
+const log = require('../log')('itemchannellink');
 
 const itemChannelLinkRegistry = environment.useProviderRegistries()
   ? require('@runtime/provider').itemChannelLinkRegistry
@@ -185,6 +188,34 @@ function removeItemChannelLink (itemOrName, channelUID) {
 }
 
 /**
+ * Gets all channel links of the given Item.
+ *
+ * @memberof items.itemChannelLink
+ * @param {items.Item|string} itemOrName {@link items.Item} or the name of the Item
+ * @returns {ItemChannelLink[]} the ItemChannelLinks
+ */
+function getLinksForItem (itemOrName) {
+  const itemName = _getItemName(itemOrName);
+  log.debug(`Getting ItemChannelLinks of Item ${itemName} from registry.`);
+  const itemChannelLinks = itemChannelLinkRegistry.getBoundChannels(itemName);
+  return utils.javaSetToJsArray(itemChannelLinks).map(c => getItemChannelLink(itemName, c));
+}
+
+/**
+ * Gets all Things bound to the given Item through an ItemChannelLink.
+ *
+ * @memberof items.itemChannelLink
+ * @param {items.Item|string} itemOrName {@link items.Item} or the name of the Item
+ * @returns {things.Thing[]} the Things
+ */
+function getThingsForItem (itemOrName) {
+  const itemName = _getItemName(itemOrName);
+  log.debug(`Getting Things bound to Item ${itemName} through an ItemChannelLink from registry.`);
+  const things = itemChannelLinkRegistry.getBoundThings(itemName);
+  return utils.javaSetToJsArray(things).map(t => new Thing(t));
+}
+
+/**
  * Removes all channel links from the given Item.
  *
  * @memberof items.itemChannelLink
@@ -210,6 +241,8 @@ module.exports = {
   addItemChannelLink,
   replaceItemChannelLink,
   removeItemChannelLink,
+  getLinksForItem,
+  getThingsForItem,
   removeLinksForItem,
   removeOrphanedItemChannelLinks,
   ItemChannelLink

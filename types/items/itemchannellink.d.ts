@@ -46,6 +46,22 @@ export function replaceItemChannelLink(itemOrName: items.Item | string, channelU
  */
 export function removeItemChannelLink(itemOrName: items.Item | string, channelUID: string): ItemChannelLink | null;
 /**
+ * Gets all channel links of the given Item.
+ *
+ * @memberof items.itemChannelLink
+ * @param {items.Item|string} itemOrName {@link items.Item} or the name of the Item
+ * @returns {ItemChannelLink[]} the ItemChannelLinks
+ */
+export function getLinksForItem(itemOrName: items.Item | string): ItemChannelLink[];
+/**
+ * Gets all Things bound to the given Item through an ItemChannelLink.
+ *
+ * @memberof items.itemChannelLink
+ * @param {items.Item|string} itemOrName {@link items.Item} or the name of the Item
+ * @returns {things.Thing[]} the Things
+ */
+export function getThingsForItem(itemOrName: items.Item | string): things.Thing[];
+/**
  * Removes all channel links from the given Item.
  *
  * @memberof items.itemChannelLink
@@ -100,4 +116,5 @@ export class ItemChannelLink {
     get configuration(): object;
     toString(): any;
 }
+import things = require("../things");
 //# sourceMappingURL=itemchannellink.d.ts.map
